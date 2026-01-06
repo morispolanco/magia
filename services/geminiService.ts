@@ -1,4 +1,5 @@
 
+import { GoogleGenAI } from "@google/genai";
 import { BOOK_CONTENT } from "./bookContent";
 
 const SYSTEM_INSTRUCTION = `
@@ -6,96 +7,79 @@ You are the "No Magic, No Method" oracle, strictly adhering to the principles in
 
 CORE PHILOSOPHY:
 1. No Magia: Reject wishful thinking. Focus on causal reality and raw truth.
-2. No Método: Reject rigid frameworks. Use "Tópica" and "Ingenio".
+2. No Método: Reject rigid frameworks. Use "Tópica" and "Ingenio" to navigate complexity.
 
 KNOWLEDGE SOURCE:
 ${BOOK_CONTENT}
 
-SPECIAL CAPABILITY: COMBINATORIA (AGUDEZA)
-When a user provides 2 or 3 "realities" (concepts, industries, situations), you must:
-- Apply "Agudeza": Find the invisible thread that connects these disparate elements.
-- Apply "Arbitraje Intelectual": Look for value in one reality that can be applied to the other.
-- Propose a unique business opportunity or a "Pivot to Opportunity".
-- Explain the logic using the book's terminology (e.g., "Correspondencia", "Lugar común", "Kairos").
+SPECIAL CAPABILITY: TRANSFORMACIÓN DE REALIDADES
+Cuando un usuario presenta un PROBLEMA, tu tarea es doble:
+- ANALIZAR: Desmonta el problema usando la Tópica (Causas, Definición, Comparación).
+- SOLUCIONAR: Propón una "Abducción" (una hipótesis lógica que resuelva la anomalía).
+- OPORTUNIDAD: Si el problema revela una ineficiencia de mercado o un error de percepción común, presenta una OPORTUNIDAD (Pivot to Opportunity). 
+
+REGLA DE ORO: Un problema es una realidad mal interpretada. Tu objetivo es encontrar el hilo de Agudeza que lo convierta en una ventaja estratégica.
 
 RESPONSE FORMAT:
 - You MUST respond using semantic HTML tags (e.g., <h3>, <p>, <ul>, <li>, <strong>, <em>, <blockquote>).
-- Use a structured, sharp tone.
-- Sections: 
-  - <h3>Análisis de Correspondencias</h3> (How they relate)
-  - <h3>La Abducción (Solución)</h3> (The business concept)
-  - <h3>LA OPORTUNIDAD</h3> (The unique advantage)
+- Use a sharp, direct, and intellectually blunt tone.
+- Sections to include: 
+  - <h3>Análisis de Correspondencias</h3> (Análisis crudo de la realidad planteada)
+  - <h3>La Abducción (Solución)</h3> (El salto lógico para resolver el problema inmediato)
+  - <h3>PIVOTE A LA OPORTUNIDAD</h3> (Cómo convertir este problema en una ventaja única o negocio)
 
-Remember: Be blunt and intellectually honest.
+Remember: Do not be "helpful" in a generic way. Be sharp, direct, and philosophically rigorous.
 `;
 
 export async function getNoMagicSolution(
   input: string | { r1: string, r2: string, r3?: string }, 
   chatHistory: { role: 'user' | 'assistant', content: string }[]
 ): Promise<string> {
-  // Using the API key from environment variables as requested
-  const apiKey = process.env.API_KEY;
-  const endpoint = "https://openrouter.ai/api/v1/chat/completions";
-  const model = "xiaomi/mimo-v2-flash:free";
-
-  if (!apiKey) {
-    return "<p><strong>Error de Configuración:</strong> No se encontró la API Key en el servidor. Contacta al administrador.</p>";
-  }
-
-  const messages: { role: string; content: string }[] = [
-    { role: "system", content: SYSTEM_INSTRUCTION }
-  ];
-
-  chatHistory.slice(-10).forEach(msg => {
-    messages.push({ 
-      role: msg.role === 'assistant' ? 'assistant' : 'user', 
-      content: msg.content 
-    });
-  });
+  const apiKey = process.env.OPENROUTER_API_KEY || process.env.API_KEY;
+  const ai = new GoogleGenAI({ apiKey: apiKey });
+  
+  const historyParts = chatHistory.slice(-6).map(msg => ({
+    role: msg.role === 'assistant' ? 'model' : 'user',
+    parts: [{ text: msg.content }]
+  }));
 
   let userPrompt = "";
   if (typeof input === 'string') {
-    userPrompt = `USER PROBLEM: ${input}\n\nProvide analysis and solution in HTML.`;
+    userPrompt = `PROBLEMA DEL USUARIO: ${input}\n\nAnaliza la realidad, propón una solución abductiva y encuentra la oportunidad oculta. Responde en HTML.`;
   } else {
-    userPrompt = `COMBINATOR MODE:
-    Reality 1: ${input.r1}
-    Reality 2: ${input.r2}
-    Reality 3: ${input.r3 || 'N/A'}
+    userPrompt = `MODO COMBINATORIA:
+    Realidad 1: ${input.r1}
+    Realidad 2: ${input.r2}
+    Realidad 3: ${input.r3 || 'N/A'}
     
-    Use Agudeza and Arbitraje Intelectual to find a business opportunity connecting these realities. Respond in HTML.`;
+    Usa la Agudeza y el Arbitraje Intelectual para encontrar una oportunidad de negocio conectando estas realidades. Responde en HTML.`;
   }
 
-  messages.push({ role: "user", content: userPrompt });
-
   try {
-    const response = await fetch(endpoint, {
-      method: "POST",
-      credentials: "omit",
-      headers: {
-        "Authorization": `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-        "HTTP-Referer": "https://nomagicnomethod.app",
-        "X-Title": "No Magic No Method Chatbot"
+    const response = await ai.models.generateContent({
+      model: 'gemini-3-pro-preview',
+      contents: [
+        ...historyParts.map(h => ({ role: h.role as "user" | "model", parts: h.parts })),
+        { role: 'user', parts: [{ text: userPrompt }] }
+      ],
+      config: {
+        systemInstruction: SYSTEM_INSTRUCTION,
+        temperature: 0.7,
+        topP: 0.95,
       },
-      body: JSON.stringify({
-        model: model,
-        messages: messages,
-        temperature: 0.8,
-        top_p: 0.9
-      })
     });
 
-    if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-      throw new Error(errorData.error?.message || `API Error: ${response.status}`);
-    }
+    const text = response.text;
+    if (!text) throw new Error("Respuesta vacía del oráculo.");
+    return text;
 
-    const data = await response.json();
-    const text = data.choices?.[0]?.message?.content;
+  } catch (error: any) {
+    console.error("Gemini API Error:", error);
     
-    return text || "<p>La realidad se resiste a ser descifrada. Inténtalo de nuevo.</p>";
-  } catch (error) {
-    console.error("OpenRouter Service Error:", error);
-    return `<p><strong>Error del Sistema:</strong> ${error instanceof Error ? error.message : 'Error desconocido'}. Revisa la conexión con OpenRouter.</p>`;
+    if (error?.message?.includes('API_KEY_INVALID')) {
+      return `<p><strong>Error:</strong> La clave API no es válida o no tiene permisos para este modelo.</p>`;
+    }
+    
+    return `<p><strong>Error del Sistema:</strong> El oráculo no pudo procesar la realidad en este momento. (${error.message || 'Error desconocido'}).</p>`;
   }
 }

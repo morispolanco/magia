@@ -1,13 +1,34 @@
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Message } from './types';
 import ChatInterface from './components/ChatInterface';
 
+const STORAGE_KEY = 'nomagic_chat_history';
+
 const App: React.FC = () => {
-  const [messages, setMessages] = useState<Message[]>([]);
+  // Initialize state from localStorage if available
+  const [messages, setMessages] = useState<Message[]>(() => {
+    const savedHistory = localStorage.getItem(STORAGE_KEY);
+    if (savedHistory) {
+      try {
+        return JSON.parse(savedHistory);
+      } catch (error) {
+        console.error("Failed to parse chat history from localStorage:", error);
+        return [];
+      }
+    }
+    return [];
+  });
+
+  // Persist messages to localStorage whenever they change
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
+  }, [messages]);
 
   const resetSession = () => {
-    setMessages([]);
+    if (window.confirm("¿Estás seguro de que deseas borrar todo el historial del chat?")) {
+      setMessages([]);
+    }
   };
 
   return (
