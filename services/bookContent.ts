@@ -4,30 +4,37 @@ NI MAGIA NI MÉTODO: El arte prudencial de descubrir ideas nuevas
 Moris Polanco
 Editorial Arjé, 2026
 
-[PRÓLOGO]
-Nuestra tradición latina responde a formas distintas de racionalidad: orientadas al hallazgo, a la invención, al juicio situado, a la oportunidad. Somos una cultura barroca: una forma sofisticada de racionalidad inventiva, aguda y estratégica, capaz de habitar la complejidad, la incertidumbre y la contingencia.
+PRÓLOGO:
+Este libro nace de una incomodidad con la idea de que la cultura latina sea inadecuada para la modernidad. Propone que nuestra tradición responde a formas distintas de racionalidad (inventiva, heurística, aguda). Revalora el barroco como una forma sofisticada de racionalidad capaz de habitar la complejidad.
 
-[CAPÍTULO 1: EL PROBLEMA DEL DESCUBRIMIENTO]
-El descubrimiento no es magia ni método rígido. El método es excelente para la verificación, pero impotente para la génesis. El descubrimiento genuino implica redibujar el mapa. "En los campos de la observación, el azar solo favorece a la mente preparada" (Pasteur).
+CAPÍTULO 1: EL PROBLEMA DEL DESCUBRIMIENTO
+- Entre la magia (inspiración divina) y el método (algoritmo rígido).
+- "En los campos de la observación, el azar solo favorece a la mente preparada" (Pasteur).
+- La abducción (Peirce): el salto lógico ante lo sorprendente.
 
-[CAPÍTULO 2: LA TÓPICA]
-La Tópica aristotélica es el manual del arte de encontrar (Ars Inveniendi). Un "topos" es un lugar mental para encontrar argumentos: Definición, Género, Causa, Comparación, Contrarios.
+CAPÍTULO 2: LA TÓPICA DE ARISTÓTELES
+- El eclipse del "Ars Inveniendi" (arte de encontrar) por el "Ars Judicandi" (arte de juzgar).
+- Los "Topoi" (lugares) como categorías de búsqueda: Definición, Género, Causa, Comparación, Contrarios.
 
-[CAPÍTULO 4: INGENIO Y AGUDEZA]
-El ingenio (ingenium) no deduce, relaciona. Exprime la correspondencia entre objetos. La agudeza es penetrar la superficie de las cosas para llegar a su centro con rapidez. El Kairos es el momento oportuno.
+CAPÍTULO 3: INVENCIÓN Y JUICIO
+- Cicerón y Quintiliano. La retórica como sistema de racionalidad.
+- Inventio (generación) y Iudicium (evaluación). No se debe juzgar demasiado pronto: "Dejad que la invención se divierta".
 
-[CAPÍTULO 7: LA ABDUCCIÓN]
-Peirce identifica la abducción como la única operación lógica capaz de introducir una idea nueva. Es el salto mental que propone una causa posible ante un hecho sorprendente. "Si A fuera verdadera, C sería un hecho corriente".
+CAPÍTULO 4-5: EL GIRO BARROCO Y GRACIÁN
+- Ingenio: Capacidad de percibir correspondencias entre objetos dispares.
+- Agudeza: El filo del pensamiento, la metáfora como instrumento de verdad.
+- Kairos: La inteligencia del tiempo oportuno.
+- Baltasar Gracián: El arte de la espera, la reserva, el cifrado de la voluntad, el modo frente a la sustancia.
 
-[CAPÍTULO 9: EL EMPRENDEDOR ALERTA]
-La función empresarial (Kirzner) es una cualidad cognitiva: la alerta (alertness). Es percibir oportunidades que otros han pasado por alto. El emprendedor es un arbitrajista intelectual que mueve ideas de un mercado donde valen poco a otro donde son revolucionarias.
+CAPÍTULO 7-9: ABDUCCIÓN Y ALERTA
+- Peirce: La abducción sugiere que algo *podría* ser.
+- Kirzner: La alerta empresarial. El descubrimiento no se busca, se encuentra estando alerta a la oportunidad no buscada (arbitraje intelectual).
 
-[CAPÍTULO 10: CONJETURA PRUDENCIAL]
-Operamos en lo probable. El ars (técnica), la phronēsis (prudencia) y el juicio son los pilares para materializar el pensamiento. No buscamos optimización lógica perfecta, sino adaptación al entorno (racionalidad ecológica).
+CAPÍTULO 10-13: ARTE PRUDENCIAL Y LÍMITES DE LA IA
+- Phronēsis: Sabiduría de la contingencia.
+- Crítica a la IA: La IA es probabilística (cliché), el humano es intencional (abducción). La IA es un socio (crítico), no un sustituto.
 
-[CAPÍTULO 14: AMÉRICA LATINA]
-La modernidad abigarrada y el "ingenio ante la precariedad" (gambiarra) son ventajas cognitivas. Nuestra capacidad para navegar la contradicción es el antídoto contra la linealidad algorítmica.
-
-[CAPÍTULO 15: PRÁCTICA]
-Ejercicios: Dislocación anacrónica, traducción infiel, deriva situacionista, auto-refutación. El descubrimiento es un hábito, no un evento.
+CAPÍTULO 14-16: MODERNIDAD Y CARÁCTER
+- Hipótesis sobre América Latina: La modernidad "abigarrada" y la "gambiarra" (ingenio ante la precariedad) como ventaja cognitiva frente a la asepsia algorítmica.
+- Recuperar el arte humano de encontrar lo nuevo frente a la eficiencia.
 `;

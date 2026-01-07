@@ -1,7 +1,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { Message } from '../types';
-import { getOpenRouterSolution } from '../services/openRouterService';
+import { getNoMagicSolution } from '../services/geminiService';
 
 interface ChatInterfaceProps {
   messages: Message[];
@@ -46,14 +46,11 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ messages, setMessages, on
     setIsLoading(true);
 
     try {
-      const solution = await getOpenRouterSolution(payload, messages);
+      const solution = await getNoMagicSolution(payload, messages);
       const assistantMessage: Message = { role: 'assistant', content: solution };
       setMessages(prev => [...prev, assistantMessage]);
-    } catch (error: any) {
-      setMessages(prev => [...prev, { 
-        role: 'assistant', 
-        content: `<h3>Error de Realidad</h3><p>El oráculo ha fallado: ${error.message || 'Anomalía desconocida'}.</p>` 
-      }]);
+    } catch (error) {
+      setMessages(prev => [...prev, { role: 'assistant', content: "<p>Error: No se pudo computar la realidad. El oráculo está saturado.</p>" }]);
     } finally {
       setIsLoading(false);
     }
@@ -67,7 +64,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ messages, setMessages, on
           <div className="w-3 h-3 bg-emerald-500 rounded-full animate-pulse" />
           <div>
             <h3 className="text-sm font-bold uppercase tracking-wider">Ni Magia Ni Método</h3>
-            <p className="text-[10px] mono text-neutral-500 uppercase">ORÁCULO PRUDENCIAL V2</p>
+            <p className="text-[10px] mono text-neutral-500 uppercase">FILOSOFÍA DE MORIS POLANCO ACTIVA</p>
           </div>
         </div>
         
@@ -88,53 +85,27 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ messages, setMessages, on
           </div>
           <button 
             onClick={onReset}
-            className="text-[10px] mono bg-red-900/20 text-red-400 hover:bg-red-900/40 hover:text-red-300 transition-colors border border-red-900/50 px-3 py-1 rounded font-bold uppercase"
+            className="text-[10px] mono text-neutral-500 hover:text-white transition-colors border border-neutral-700 px-2 py-1 rounded"
           >
-            BORRAR CHAT
+            REINICIAR
           </button>
         </div>
       </div>
 
-      {/* Messages & Intro */}
+      {/* Messages */}
       <div 
         ref={scrollRef}
         className="flex-1 overflow-y-auto p-6 space-y-8 scroll-smooth bg-[#0d0d0d]"
       >
         {messages.length === 0 && (
-          <div className="h-full flex flex-col items-center justify-center space-y-8">
-            <div className="text-center max-w-2xl">
-              <h2 className="text-3xl font-black uppercase mb-4 tracking-tighter text-white">
-                El Oráculo de la Realidad
-              </h2>
-              <p className="text-sm text-neutral-400 mono leading-relaxed">
-                Este chatbot aplica los principios de <strong>"Ni Magia Ni Método"</strong> de Moris Polanco. 
-                No es un buscador de respuestas fáciles, sino un catalizador de <em>Agudeza</em>.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 w-full">
-              <div className="bg-neutral-800/50 p-4 border border-neutral-700 rounded">
-                <h4 className="text-[10px] font-bold text-emerald-400 uppercase mb-2 mono">¿Qué hace?</h4>
-                <p className="text-xs text-neutral-300">
-                  Desmonta problemas reales usando la <strong>Tópica</strong> para encontrar soluciones abductivas u oportunidades de mercado ocultas (Pivots).
-                </p>
-              </div>
-              <div className="bg-neutral-800/50 p-4 border border-neutral-700 rounded">
-                <h4 className="text-[10px] font-bold text-emerald-400 uppercase mb-2 mono">Diferenciador</h4>
-                <p className="text-xs text-neutral-300">
-                  Rechaza los métodos rígidos. Utiliza el <strong>Ingenio</strong> para conectar realidades inconexas y el <strong>Arbitraje Intelectual</strong>.
-                </p>
-              </div>
-              <div className="bg-neutral-800/50 p-4 border border-neutral-700 rounded">
-                <h4 className="text-[10px] font-bold text-emerald-400 uppercase mb-2 mono">Originalidad</h4>
-                <p className="text-xs text-neutral-300">
-                  Es un <strong>motor barroco de invención</strong>: prefiere la conjetura prudencial y el juicio situado a la verificación lógica estéril.
-                </p>
-              </div>
-            </div>
-
-            <p className="text-[10px] text-neutral-600 uppercase tracking-[0.2em] animate-pulse">
-              Selecciona un modo abajo para comenzar la abducción
+          <div className="h-full flex flex-col items-center justify-center text-center px-4">
+            <h2 className="text-xl font-bold uppercase mb-4 tracking-tighter">
+              {mode === 'direct' ? "Define tu problema" : "Combina Realidades"}
+            </h2>
+            <p className="text-sm text-neutral-500 max-w-md mono">
+              {mode === 'direct' 
+                ? "Sin paños calientes. Dime qué te detiene y aplicaremos la lógica del descubrimiento."
+                : "Introduce 2 o 3 conceptos, industrias o situaciones dispares. El oráculo hallará la correspondencia oculta para un negocio."}
             </p>
           </div>
         )}
@@ -147,12 +118,14 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ messages, setMessages, on
                 : 'bg-black border border-neutral-800 text-neutral-200 shadow-lg'
             }`}>
               <div className="text-[10px] mono uppercase text-neutral-500 mb-2">
-                {msg.role === 'user' ? 'Input de Realidad' : 'Oráculo Prudencial'}
+                {msg.role === 'user' ? 'Input' : 'Oráculo Prudencial'}
               </div>
               <div 
                 className="leading-relaxed prose prose-invert prose-sm max-w-none prose-headings:tracking-tighter prose-headings:uppercase prose-h3:text-emerald-400"
-                dangerouslySetInnerHTML={{ __html: msg.content }}
-              />
+                dangerouslySetInnerHTML={msg.role === 'assistant' ? { __html: msg.content } : undefined}
+              >
+                {msg.role === 'user' ? msg.content : null}
+              </div>
             </div>
           </div>
         ))}
@@ -178,7 +151,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ messages, setMessages, on
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Describe tu situación real o problema..."
+              placeholder="Describe tu situación real..."
               className="w-full bg-neutral-900 border border-neutral-700 rounded-lg py-4 pl-4 pr-16 focus:border-white focus:outline-none transition-all text-neutral-200 text-sm"
             />
             <button 
@@ -226,7 +199,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ messages, setMessages, on
           </div>
         )}
         <p className="text-[9px] mono text-neutral-600 mt-2 text-center uppercase tracking-tight">
-          La realidad no es un dato, es una interpretación aguda.
+          La agudeza no es magia, es conexión. No busques, estate alerta.
         </p>
       </form>
     </div>

@@ -4,3 +4,7 @@ export interface Message {
   content: string;
   isOpportunity?: boolean;
 }
+
+export enum AppStage {
+  CHAT = 'CHAT'
+}
